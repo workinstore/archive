@@ -16,7 +16,11 @@
 
     <!-- Barra superior: conta do usuário e menu administrativo -->
     <nav class="topbar">
-        <span class="topbar-brand" id="brandText">WorkInStore</span>
+        <a class="topbar-brand" href="./" aria-label="Página inicial">
+            <img id="logoSquare" class="logo-square hidden" alt="">
+            <img id="logoWide" class="logo-wide hidden" alt="">
+            <span id="brandText">WorkInStore</span>
+        </a>
         <div class="topbar-actions">
             <div id="guestActions">
                 <button class="nav-btn" data-open="authModal" data-tab="login">Entrar</button>
@@ -186,6 +190,12 @@
                 <label>Título<input type="text" data-text="title"></label>
                 <label>Subtítulo<input type="text" data-text="subtitle"></label>
                 <label>Rodapé (HTML simples)<input type="text" data-text="footer"></label>
+                <h3>Logos do topo</h3>
+                <small class="hint">Use um link externo (https://...) ou cole/envie uma imagem em base64 (data:image/...). Quando a logo retangular estiver definida, ela substitui o nome em texto.</small>
+                <label>Logo quadrada (à esquerda) — link ou base64<input type="text" data-logo="square" placeholder="https://... ou data:image/png;base64,..."></label>
+                <label>Ou enviar logo quadrada<input type="file" accept="image/*" data-logo-file="square"></label>
+                <label>Logo retangular (nome por extenso) — link ou base64<input type="text" data-logo="wide" placeholder="https://... ou data:image/png;base64,..."></label>
+                <label>Ou enviar logo retangular<input type="file" accept="image/*" data-logo-file="wide"></label>
                 <h3>Cores</h3>
                 <div class="color-grid">
                     <label>Fundo<input type="color" data-var="--bg-color"></label>

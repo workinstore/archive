@@ -29,8 +29,11 @@
             subtitle: 'Pesquisa direta na base de dados global do Internet Archive.',
             footer: 'Desenvolvido para uso no GitHub Pages • Dados fornecidos por <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a>'
         },
+        logos: { square: '', wide: '' },
         customCss: ''
     };
+    const safeImg = (s) => { s = String(s || '').trim(); return /^(https?:\/\/|data:image\/[a-z0-9.+-]+;base64,)/i.test(s) ? s : ''; };
+    function setLogo(el, src) { if (src) { el.src = src; el.classList.remove('hidden'); } else { el.removeAttribute('src'); el.classList.add('hidden'); } }
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -86,10 +89,15 @@
         currentTheme = {
             vars: Object.assign({}, DEFAULT_THEME.vars, theme && theme.vars),
             texts: Object.assign({}, DEFAULT_THEME.texts, theme && theme.texts),
+            logos: Object.assign({}, DEFAULT_THEME.logos, theme && theme.logos),
             customCss: (theme && theme.customCss) || ''
         };
         Object.entries(currentTheme.vars).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
         $('brandText').textContent = currentTheme.texts.brand;
+        const sq = safeImg(currentTheme.logos.square), wd = safeImg(currentTheme.logos.wide);
+        setLogo($('logoSquare'), sq); setLogo($('logoWide'), wd);
+        $('logoSquare').alt = $('logoWide').alt = currentTheme.texts.brand;
+        $('brandText').classList.toggle('hidden', !!wd);
         $('siteBadge').textContent = currentTheme.texts.badge;
         $('siteTitle').textContent = currentTheme.texts.title;
         $('siteSubtitle').textContent = currentTheme.texts.subtitle;
@@ -116,14 +124,29 @@
             const v = currentTheme.vars[i.dataset.var] || '';
             i.value = i.dataset.unit ? parseInt(v, 10) || 0 : v;
         });
+        f.querySelectorAll('[data-logo]').forEach(i => i.value = currentTheme.logos[i.dataset.logo] || '');
+        f.querySelectorAll('[data-logo-file]').forEach(i => i.value = '');
         $('customCss').value = currentTheme.customCss;
     }
     function readAdminForm() {
         const f = $('adminForm'), t = { vars: {}, texts: {}, customCss: $('customCss').value.slice(0, 20000) };
         f.querySelectorAll('[data-text]').forEach(i => t.texts[i.dataset.text] = i.value.slice(0, 500));
         f.querySelectorAll('[data-var]').forEach(i => t.vars[i.dataset.var] = i.value + (i.dataset.unit || ''));
+        t.logos = {};
+        f.querySelectorAll('[data-logo]').forEach(i => t.logos[i.dataset.logo] = safeImg(i.value));
         return t;
     }
+    $('adminForm').querySelectorAll('[data-logo-file]').forEach(inp => inp.addEventListener('change', () => {
+        const file = inp.files && inp.files[0]; if (!file) return;
+        if (!file.type.startsWith('image/')) { $('adminMsg').textContent = 'Escolha um arquivo de imagem.'; return; }
+        if (file.size > 1.5 * 1024 * 1024) { $('adminMsg').textContent = 'Imagem muito grande (máx. 1,5 MB). Use um link externo.'; inp.value = ''; return; }
+        const r = new FileReader();
+        r.onload = () => {
+            $('adminForm').querySelector('[data-logo="' + inp.dataset.logoFile + '"]').value = r.result;
+            applyTheme(readAdminForm());
+        };
+        r.readAsDataURL(file);
+    }));
     $('adminForm').addEventListener('input', () => applyTheme(readAdminForm())); // pré-visualização ao vivo
     $('adminForm').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -346,4 +369,13 @@
             if (!$('savedModal').classList.contains('hidden')) renderSaved();
         });
     });
+})();
+
+/* Mantém o conteúdo logo abaixo do cabeçalho fixo, mesmo quando ele quebra em duas linhas */
+(function () {
+    const bar = document.querySelector('.topbar');
+    if (!bar) return;
+    const sync = () => document.documentElement.style.setProperty('--topbar-h', bar.offsetHeight + 'px');
+    sync();
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(bar); else window.addEventListener('resize', sync);
 })();
