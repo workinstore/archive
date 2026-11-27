@@ -160,12 +160,26 @@
     $('adminBtn').addEventListener('click', () => { if (!isAdmin()) return; fillAdminForm(); $('adminMsg').textContent = ''; openModal('adminModal'); });
 
     /* ---------- Login / Cadastro ---------- */
+    function showSpinner(text) {
+        let o = $('authSpinner');
+        if (!o) {
+            o = document.createElement('div'); o.id = 'authSpinner'; o.className = 'auth-spinner';
+            o.innerHTML = '<div class="auth-spinner-ring"></div><p class="auth-spinner-text"></p>';
+            document.body.appendChild(o);
+        }
+        o.querySelector('.auth-spinner-text').textContent = text || 'Entrando...';
+        o.classList.add('show');
+    }
+    function hideSpinner() { const o = $('authSpinner'); if (o) o.classList.remove('show'); }
     $('loginForm').addEventListener('submit', async (e) => {
         e.preventDefault();
+        showSpinner('Entrando...');
         try {
             await auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPassword').value);
+            await new Promise(r => setTimeout(r, 600));
             closeModal('authModal'); toast('Bem-vindo de volta!');
         } catch (err) { $('authMsg').textContent = authError(err); }
+        finally { hideSpinner(); }
     });
 
     $('forgotBtn').addEventListener('click', async () => {
@@ -185,6 +199,7 @@
         if (!isAllowedEmail(email)) return msg.textContent = 'Use um e-mail de um provedor conhecido (Gmail, Outlook, Hotmail, Yahoo, iCloud...).';
         if (p1.length < 6) return msg.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
         if (p1 !== p2) return msg.textContent = 'As senhas não coincidem.';
+        showSpinner('Criando sua conta...');
         try {
             const cred = await auth.createUserWithEmailAndPassword(email, p1);
             await cred.user.updateProfile({ displayName: first + ' ' + last });
@@ -193,6 +208,7 @@
             closeModal('authModal'); toast('Conta criada com sucesso!');
             e.target.reset();
         } catch (err) { msg.textContent = authError(err); }
+        finally { hideSpinner(); }
     });
 
     $('logoutBtn').addEventListener('click', () => auth.signOut());
