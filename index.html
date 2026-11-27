@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Busca Direta | Internet Archive</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/x-icon" href="https://archive.org/favicon.ico">
+    <!-- Google Fonts Inter para um visual limpo e profissional -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Barra superior: conta do usuário e menu administrativo -->
+    <nav class="topbar">
+        <span class="topbar-brand" id="brandText">WorkInStore</span>
+        <div class="topbar-actions">
+            <div id="guestActions">
+                <button class="nav-btn" data-open="authModal" data-tab="login">Entrar</button>
+                <button class="nav-btn primary" data-open="authModal" data-tab="register">Criar conta</button>
+            </div>
+            <div id="userActions" class="hidden">
+                <button class="nav-btn" id="savedBtn">Salvos</button>
+                <button class="nav-btn" id="profileBtn"><img id="navAvatar" class="nav-avatar hidden" alt=""> Perfil</button>
+                <button class="nav-btn admin hidden" id="adminBtn">Admin</button>
+                <button class="nav-btn" id="logoutBtn">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="header">
+            <span class="badge" id="siteBadge">Archive.org Search Engine</span>
+            <h1 id="siteTitle">Busca no Acervo</h1>
+            <p id="siteSubtitle">Pesquisa direta na base de dados global do Internet Archive.</p>
+        </header>
+
+        <section class="search-section">
+            <form id="searchForm" class="search-form">
+                <div class="input-wrapper">
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="searchInput" placeholder="Digite o que deseja encontrar (ex: livros, áudios, softwares, sites antigos)..." autocomplete="off" required>
+                </div>
+                <button type="submit" id="searchButton">Pesquisar</button>
+            </form>
+        </section>
+
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <span>Buscando no acervo...</span>
+        </div>
+
+        <section id="resultsSection" class="results-section">
+            <!-- Os resultados aparecerão aqui dinamicamente -->
+        </section>
+
+        <!-- Barra de Paginação -->
+        <nav id="paginationSection" class="pagination-section hidden" aria-label="Navegação de páginas">
+            <!-- Os botões de paginação serão injetados aqui via JS -->
+        </nav>
+    </main>
+
+    <!-- Modal Interno de Detalhes e Downloads -->
+    <div id="itemModal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button id="closeModal" class="modal-close" aria-label="Fechar modal">&times;</button>
+            
+            <div id="modalLoading" class="modal-loading">
+                <div class="spinner"></div>
+                <span>Carregando detalhes e arquivos...</span>
+            </div>
+
+            <div id="modalContent" class="modal-content hidden">
+                <div class="modal-header-info">
+                    <img id="modalThumb" src="" alt="Capa" class="modal-thumb">
+                    <div class="modal-titles">
+                        <span id="modalMediaType" class="badge">Tipo</span>
+                        <h2 id="modalTitle">Título do Item</h2>
+                        <p id="modalDate" class="modal-date">Ano</p>
+                        <button id="modalSaveBtn" class="save-btn" type="button">Salvar</button>
+                    </div>
+                </div>
+
+                <div class="modal-section-group">
+                    <h3>Descrição Completa</h3>
+                    <div id="modalDescription" class="modal-description-box"></div>
+                </div>
+
+                <div class="modal-section-group">
+                    <h3>Arquivos para Download</h3>
+                    <div id="modalFilesList" class="modal-files-list">
+                        <!-- Lista de arquivos injetada via JS -->
+                    </div>
+                </div>
+
+                <!-- Seção para exibir o conteúdo interno de arquivos compactados -->
+                <div id="archiveContentSection" class="modal-section-group hidden">
+                    <div class="archive-viewer-header">
+                        <h3 id="archiveViewerTitle">Conteúdo Compactado</h3>
+                        <button id="backToFilesBtn" class="back-btn">&larr; Voltar aos arquivos</button>
+                    </div>
+                    <div id="archiveFilesList" class="modal-files-list">
+                        <!-- Conteúdo interno compactado injetado via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Login / Cadastro -->
+    <div id="authModal" class="modal-overlay hidden">
+        <div class="modal-container small">
+            <button class="modal-close" data-close>&times;</button>
+            <div class="tabs">
+                <button class="tab active" data-tab="login">Entrar</button>
+                <button class="tab" data-tab="register">Criar conta</button>
+            </div>
+            <form id="loginForm" class="form">
+                <label>E-mail<input type="email" id="loginEmail" required autocomplete="email"></label>
+                <label>Senha<input type="password" id="loginPassword" required autocomplete="current-password"></label>
+                <button type="submit" class="form-btn">Entrar</button>
+                <button type="button" class="link-btn" id="forgotBtn">Esqueci minha senha</button>
+            </form>
+            <form id="registerForm" class="form hidden">
+                <div class="form-row">
+                    <label>Nome<input type="text" id="regFirst" required maxlength="50"></label>
+                    <label>Sobrenome<input type="text" id="regLast" required maxlength="80"></label>
+                </div>
+                <label>E-mail<input type="email" id="regEmail" required autocomplete="email"></label>
+                <small class="hint">Aceitamos apenas provedores conhecidos (Gmail, Outlook, Hotmail, Yahoo, iCloud...).</small>
+                <label>Senha<input type="password" id="regPassword" required minlength="6" autocomplete="new-password"></label>
+                <label>Confirmar senha<input type="password" id="regPassword2" required minlength="6" autocomplete="new-password"></label>
+                <button type="submit" class="form-btn">Criar conta</button>
+            </form>
+            <p id="authMsg" class="form-msg"></p>
+        </div>
+    </div>
+
+    <!-- Perfil -->
+    <div id="profileModal" class="modal-overlay hidden">
+        <div class="modal-container small">
+            <button class="modal-close" data-close>&times;</button>
+            <h2>Perfil</h2>
+            <form id="profileForm" class="form">
+                <div class="avatar-row">
+                    <img id="profileAvatar" class="avatar-lg" alt="Avatar">
+                    <div class="avatar-inputs">
+                        <label>Link da foto<input type="url" id="avatarUrl" placeholder="https://..."></label>
+                        <label>Ou enviar imagem (qualquer tamanho — otimizamos automaticamente)<input type="file" id="avatarFile" accept="image/*"></label>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label>Nome<input type="text" id="profFirst" required maxlength="50"></label>
+                    <label>Sobrenome<input type="text" id="profLast" required maxlength="80"></label>
+                </div>
+                <label>E-mail<input type="email" id="profEmail" disabled></label>
+                <label>Conta criada em<input type="text" id="profCreated" disabled></label>
+                <button type="submit" class="form-btn">Salvar alterações</button>
+            </form>
+            <p id="profileMsg" class="form-msg"></p>
+        </div>
+    </div>
+
+    <!-- Conteúdos salvos -->
+    <div id="savedModal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button class="modal-close" data-close>&times;</button>
+            <h2>Meus conteúdos salvos</h2>
+            <div id="savedList" class="modal-files-list"></div>
+        </div>
+    </div>
+
+    <!-- Painel administrativo -->
+    <div id="adminModal" class="modal-overlay hidden">
+        <div class="modal-container">
+            <button class="modal-close" data-close>&times;</button>
+            <h2>Painel administrativo — Layout e estilo</h2>
+            <form id="adminForm" class="form">
+                <h3>Textos</h3>
+                <label>Nome no topo<input type="text" data-text="brand"></label>
+                <label>Selo<input type="text" data-text="badge"></label>
+                <label>Título<input type="text" data-text="title"></label>
+                <label>Subtítulo<input type="text" data-text="subtitle"></label>
+                <label>Rodapé (HTML simples)<input type="text" data-text="footer"></label>
+                <h3>Cores</h3>
+                <div class="color-grid">
+                    <label>Fundo<input type="color" data-var="--bg-color"></label>
+                    <label>Cartões<input type="color" data-var="--card-bg"></label>
+                    <label>Cartão (hover)<input type="color" data-var="--card-hover"></label>
+                    <label>Texto principal<input type="color" data-var="--text-primary"></label>
+                    <label>Texto secundário<input type="color" data-var="--text-secondary"></label>
+                    <label>Destaque<input type="color" data-var="--accent"></label>
+                    <label>Destaque (hover)<input type="color" data-var="--accent-hover"></label>
+                    <label>Bordas<input type="color" data-var="--border"></label>
+                </div>
+                <h3>Tipografia e forma</h3>
+                <label>Fonte
+                    <select data-var="--font">
+                        <option value="'Inter', sans-serif">Inter</option>
+                        <option value="'Roboto', sans-serif">Roboto</option>
+                        <option value="'Poppins', sans-serif">Poppins</option>
+                        <option value="'Merriweather', serif">Merriweather</option>
+                        <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                        <option value="Georgia, serif">Georgia</option>
+                    </select>
+                </label>
+                <label>Arredondamento (px)<input type="number" min="0" max="40" data-var="--radius" data-unit="px"></label>
+                <h3>CSS personalizado</h3>
+                <textarea id="customCss" rows="6" placeholder=".result-card { ... }"></textarea>
+                <div class="form-row">
+                    <button type="submit" class="form-btn">Publicar alterações</button>
+                    <button type="button" class="form-btn ghost" id="resetTheme">Restaurar padrão</button>
+                </div>
+            </form>
+            <p id="adminMsg" class="form-msg"></p>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <footer class="footer">
+        <p id="siteFooter">Desenvolvido para uso no GitHub Pages • Dados fornecidos por <a href="https://archive.org" target="_blank" rel="noopener">Internet Archive</a></p>
+    </footer>
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Poppins:wght@400;600&family=Merriweather:wght@400;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+    <style id="adminCustomCss"></style>
+    <!-- Firebase (Authentication + Realtime Database) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="app.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
